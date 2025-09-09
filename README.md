@@ -1,79 +1,65 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+uTrack — React Native Articles App
 
-# Getting Started
+This is a small, no‑Expo RN app I put together to browse and manage news articles. It’s intentionally lightweight, a bit opinionated, and tries to feel like a real app.
 
->**Note**: Make sure you have completed the [React Native - Environment Setup](https://reactnative.dev/docs/environment-setup) instructions till "Creating a new application" step, before proceeding.
+Highlights
+- Login, browse articles, quick create/edit/delete
+- Filters (search text + tag), simple sorting
+- State persisted to disk (Zustand + AsyncStorage)
+- Real data for reads, sensible local overlay for writes
 
-## Step 1: Start the Metro Server
+Requirements
+- React Native 0.74, TypeScript, no Expo
 
-First, you will need to start **Metro**, the JavaScript _bundler_ that ships _with_ React Native.
-
-To start Metro, run the following command from the _root_ of your React Native project:
-
-```bash
-# using npm
+Getting started (2–3 minutes)
+1) Install deps
+```
+npm install
+```
+2) iOS pods
+```
+npx pod-install ios
+```
+3) Run Metro and app
+```
 npm start
-
-# OR using Yarn
-yarn start
+npx react-native run-ios
+# or
+npx react-native run-android
 ```
 
-## Step 2: Start your Application
-
-Let Metro Bundler run in its _own_ terminal. Open a _new_ terminal from the _root_ of your React Native project. Run the following command to start your _Android_ or _iOS_ app:
-
-### For Android
-
-```bash
-# using npm
-npm run android
-
-# OR using Yarn
-yarn android
+Tests
+```
+npm test
 ```
 
-### For iOS
+Structure
+- `src/api/api.ts` — Auth via DummyJSON, articles from Spaceflight News
+- `src/store/*Store.ts` — Zustand stores (persisted)
+- `src/screens/*` — Feature folders per screen
+- `src/components/*` — Reusable UI bits
+- `src/AppRoot.tsx` — Routing + splash + auth gate
 
-```bash
-# using npm
-npm run ios
+What’s real vs. local
+- Real reads: Spaceflight News API `https://api.spaceflightnewsapi.net/v4/articles`
+- Auth: DummyJSON `POST https://dummyjson.com/auth/login` (demo creds: `kminchelle` / `0lelplR`)
+- Writes (create/edit/delete): Local overlay on top of the read‑only feed (feels real, no backend tears were shed)
+- Bodies are HTML strings; list view strips tags for previews
+- Filters are pragmatic: text + tag substring, then basic date sort
 
-# OR using Yarn
-yarn ios
-```
+Android (quickest path to a device)
+- Build: `cd android && ./gradlew assembleDebug`
+- Install: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`
 
-If everything is set up _correctly_, you should see your new app running in your _Android Emulator_ or _iOS Simulator_ shortly provided you have set up your emulator/simulator correctly.
+iOS
+- Pods: `cd ios && pod install`
+- Open `ios/articleutrack.xcworkspace` in Xcode, pick your iPhone, set a Signing Team, and hit Run
+- For TestFlight/App Store: Product → Archive, distribute from Organizer
 
-This is one way to run your app — you can also run it directly from within Android Studio and Xcode respectively.
+Known limitations (honest bit)
+- No write API: only real getArticles. Edits/deletes are layered locally (overrides, deleted IDs). Slightly more plumbing, but better than a full mock because the data you read is real and the UX is believable.
 
-## Step 3: Modifying your App
-
-Now that you have successfully run the app, let's modify it.
-
-1. Open `App.tsx` in your text editor of choice and edit some lines.
-2. For **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Developer Menu** (<kbd>Ctrl</kbd> + <kbd>M</kbd> (on Window and Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (on macOS)) to see your changes!
-
-   For **iOS**: Hit <kbd>Cmd ⌘</kbd> + <kbd>R</kbd> in your iOS Simulator to reload the app and see your changes!
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [Introduction to React Native](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you can't get this to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+Tech notes (for the curious)
+- RN 0.74, TS, Zustand (persist), react‑navigation native stack
+- Simple theme: `src/theme/palette.ts` + `src/theme/typography.ts`
+- Minimal tests with @testing-library/react-native
